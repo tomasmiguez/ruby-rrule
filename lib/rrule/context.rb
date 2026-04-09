@@ -58,7 +58,7 @@ module RRule
     end
 
     def first_day_of_year
-      @first_day_of_year ||= Date.new(year).beginning_of_year
+      @first_day_of_year ||= Date.new(year, 1, 1)
     end
 
     def first_weekday_of_year
@@ -74,7 +74,7 @@ module RRule
     end
 
     def negative_month_day_by_day_of_year
-      @negative_month_day_by_day_of_year ||= days_in_year.map { |day| day.day - day.end_of_month.day - 1 }
+      @negative_month_day_by_day_of_year ||= days_in_year.map { |day| day.day - Date.new(day.year, day.month, -1).day - 1 }
     end
 
     def weekday_by_day_of_year
@@ -90,7 +90,7 @@ module RRule
     end
 
     def elapsed_days_in_year_by_month
-      @elapsed_days_in_year_by_month ||= [0] + (1..12).map { |month| Date.new(year, month).end_of_month.yday }
+      @elapsed_days_in_year_by_month ||= [0] + (1..12).map { |month| Date.new(year, month, -1).yday }
     end
 
     private
@@ -121,7 +121,7 @@ module RRule
     end
 
     def days_in_year
-      @days_in_year ||= (first_day_of_year..first_day_of_year.end_of_year + 7.days)
+      @days_in_year ||= (first_day_of_year..(Date.new(year, 12, 31) + 7))
     end
 
     def day_of_year_within_range(weekday, year_day_start, year_day_end)

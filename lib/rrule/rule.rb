@@ -14,7 +14,7 @@ module RRule
       @options = parse_options(rrule)
       @frequency_type = Frequency.for_options(options)
       @max_year = max_year || 9999
-      @max_date = DateTime.new(@max_year)
+      @max_date = dtstart.is_a?(Date) && !dtstart.is_a?(Time) ? Date.new(@max_year) : Time.utc(@max_year)
     end
 
     def to_s
@@ -71,7 +71,7 @@ module RRule
 
         frequency.next_occurrences.each do |this_result|
           next if this_result < dtstart
-          next if floor_date.present? && this_result < floor_date
+          next if floor_date && this_result < floor_date
           return if options[:until] && this_result > options[:until]
           return if count && (count -= 1) < 0
           yield this_result unless exdate.include?(this_result)
@@ -100,7 +100,7 @@ module RRule
       # This removes all sub-second and floors it to the second level.
       # Sub-second level calculations breaks a lot of assumptions in this
       # library and rounding it may also cause unexpected inequalities.
-      Time.at(date.to_i).in_time_zone(tz)
+      TZInfo::Timezone.get(tz).to_local(Time.at(date.to_i).utc)
     end
 
     def enumerator
@@ -187,13 +187,13 @@ module RRule
       # when the associated "DTSTART" property has a DATE value type.
       # These rule parts MUST be ignored in RECUR value that violate the
       # above requirement
-      options[:timeset] = [{ hour: options[:byhour].presence || dtstart.hour, minute: options[:byminute].presence || dtstart.min, second: options[:bysecond].presence || dtstart.sec }] unless dtstart.is_a?(Date)
+      options[:timeset] = [{ hour: options.fetch(:byhour, dtstart.hour), minute: options.fetch(:byminute, dtstart.min), second: options.fetch(:bysecond, dtstart.sec) }] unless dtstart.is_a?(Date)
 
       options
     end
 
     def count_or_interval_present?
-      options[:count].present? || (options[:interval].present? && options[:interval] > 1)
+      !options[:count].nil? || (!options[:interval].nil? && options[:interval] > 1)
     end
   end
 end

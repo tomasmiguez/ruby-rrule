@@ -26,4 +26,8 @@ RSpec.configure do |config|
   config.filter_run_when_matching :focus
 end
 
-Time.zone = 'America/Los_Angeles'
+DEFAULT_TZ = TZInfo::Timezone.get('America/Los_Angeles')
+
+def tz_local(*args)
+  DEFAULT_TZ.local_time(*args)
+end

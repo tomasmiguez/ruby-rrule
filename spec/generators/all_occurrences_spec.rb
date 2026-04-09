@@ -11,12 +11,6 @@ describe RRule::AllOccurrences do
     )
   end
 
-  around(:each) do |example|
-    Time.use_zone('America/Los_Angeles') do
-      example.run
-    end
-  end
-
   before(:each) { context.rebuild(1997, 1) }
 
   describe '#combine_dates_and_times' do

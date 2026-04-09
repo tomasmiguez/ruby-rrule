@@ -4,7 +4,7 @@ module RRule
   class Monthly < Frequency
     def possible_days
       # yday is 1-indexed, need results 0-indexed
-      (current_date.beginning_of_month.yday - 1..current_date.end_of_month.yday - 1).to_a
+      (Date.new(current_date.year, current_date.month, 1).yday - 1..Date.new(current_date.year, current_date.month, -1).yday - 1).to_a
     end
 
     private
