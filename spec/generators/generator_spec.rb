@@ -11,12 +11,6 @@ describe RRule::Generator do
     )
   end
 
-  around(:each) do |example|
-    Time.use_zone('America/Los_Angeles') do
-      example.run
-    end
-  end
-
   before(:each) { context.rebuild(1997, 1) }
 
   describe '#process_timeset' do

@@ -9,28 +9,28 @@ module RRule
     end
 
     def process_timeset(date, timeset)
-      return [date] if timeset.blank?
+      return [date] if timeset.nil? || timeset.empty?
+
+      tz = TZInfo::Timezone.get(context.tz)
 
       timeset.map do |time|
         hour_sets = (
-          Array.wrap(time[:hour]).sort.map do |hour|
-            Array.wrap(time[:minute]).sort.map do  |minute|
-              Array.wrap(time[:second]).sort.map{ |second| [hour, minute, second]}
+          Array(time[:hour]).sort.map do |hour|
+            Array(time[:minute]).sort.map do |minute|
+              Array(time[:second]).sort.map { |second| [hour, minute, second] }
             end
           end
         ).flatten(2)
 
-        Time.use_zone(context.tz) do
-          hour_sets.map do |hour, minute, second|
-            Time.zone.local(
-              date.year,
-              date.month,
-              date.day,
-              hour,
-              minute,
-              second
-            )
-          end
+        hour_sets.map do |hour, minute, second|
+          tz.local_time(
+            date.year,
+            date.month,
+            date.day,
+            hour,
+            minute,
+            second
+          )
         end
       end.flatten
     end

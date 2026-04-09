@@ -1977,7 +1977,7 @@ describe RRule::Rule do
         0.upto(23) do |hour|
           dtstart = Time.new(2018, 7, 1, hour, 0, 0, '-07:00')
           rrule = RRule::Rule.new('FREQ=WEEKLY', dtstart: dtstart, tzid: 'America/Los_Angeles')
-          expect(rrule.between(dtstart, dtstart + 1.second)).to eq([dtstart])
+          expect(rrule.between(dtstart, dtstart + 1)).to eq([dtstart])
         end
       end
     end
@@ -1985,7 +1985,7 @@ describe RRule::Rule do
     it 'returns the correct result with an rrule of FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU' do
       rrule = 'FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU'
       dtstart = Time.parse('2018-02-04 04:00:00 +1000')
-      timezone = 'Brisbane'
+      timezone = 'Australia/Brisbane'
 
       rrule = RRule::Rule.new(rrule, dtstart: dtstart, tzid: timezone)
       expect(rrule.between(Time.parse('Sun, 08 Apr 2018 00:00:00 +0000'), Time.parse('Fri, 08 Jun 2018 23:59:59 +0000'))).to match_array([
@@ -2004,7 +2004,7 @@ describe RRule::Rule do
     it 'returns the correct result with an rrule of FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU starting beyond the beginning of the result' do
       rrule = 'FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU'
       dtstart = Time.parse('2018-02-04 04:00:00 +1000')
-      timezone = 'Brisbane'
+      timezone = 'Australia/Brisbane'
 
       rrule = RRule::Rule.new(rrule, dtstart: dtstart, tzid: timezone)
       expect(rrule.between(Time.parse('Sun, 13 May 2018 23:59:59 +1000'), Time.parse('Fri, 08 Jun 2018 23:59:59 +0000'))).to match_array([
@@ -2018,7 +2018,7 @@ describe RRule::Rule do
     it 'returns the correct result with an rrule of FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU with a limit' do
       rrule = 'FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU'
       dtstart = Time.parse('2018-02-04 04:00:00 +1000')
-      timezone = 'Brisbane'
+      timezone = 'Australia/Brisbane'
 
       rrule = RRule::Rule.new(rrule, dtstart: dtstart, tzid: timezone)
       expect(rrule.between(Time.parse('Sun, 08 Apr 2018 00:00:00 +0000'), Time.parse('Fri, 08 Jun 2018 23:59:59 +0000'), limit: 2)).to match_array([
@@ -2030,7 +2030,7 @@ describe RRule::Rule do
     it 'returns the correct result with an rrule of FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU starting beyond the beginning of the result with a limit' do
       rrule = 'FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU'
       dtstart = Time.parse('2018-02-04 04:00:00 +1000')
-      timezone = 'Brisbane'
+      timezone = 'Australia/Brisbane'
 
       rrule = RRule::Rule.new(rrule, dtstart: dtstart, tzid: timezone)
       expect(rrule.between(Time.parse('Sun, 13 May 2018 23:59:59 +1000'), Time.parse('Fri, 08 Jun 2018 23:59:59 +0000'), limit: 2)).to match_array([
@@ -2352,7 +2352,7 @@ describe RRule::Rule do
     it 'returns the correct result with an rrule of FREQ=WEEKLY;INTERVAL=4;BYDAY=TH' do
       rrule = 'FREQ=WEEKLY;INTERVAL=4;BYDAY=TH'
       timezone = 'America/Los_Angeles'
-      dtstart = Time.parse('Thu Jan 28 17:00:00 PST 2016').in_time_zone(timezone)
+      dtstart = TZInfo::Timezone.get(timezone).to_local(Time.parse('Thu Jan 28 17:00:00 PST 2016').utc)
 
       rrule = RRule.parse(rrule, dtstart: dtstart, tzid: timezone)
       expect(rrule.between(
@@ -2370,7 +2370,7 @@ describe RRule::Rule do
       dtstart = Time.parse('Thu Dec 31 16:00:00 PST 2015')
 
       rule = RRule.parse(rrule, dtstart: dtstart, tzid: timezone)
-      expect(rule.between(dtstart - 1.month, dtstart + 1.month).first).to eql(dtstart)
+      expect(rule.between(dtstart - 30 * 86400, dtstart + 30 * 86400).first).to eql(dtstart)
     end
 
     it 'returns the correct result when BYSETPOS specifies a position that does not exist' do
@@ -2469,7 +2469,7 @@ describe RRule::Rule do
     it 'returns the correct result with an rrule of FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU' do
       rrule = 'FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU'
       dtstart = Time.parse('2018-02-04 04:00:00 +1000')
-      timezone = 'Brisbane'
+      timezone = 'Australia/Brisbane'
 
       rrule = RRule::Rule.new(rrule, dtstart: dtstart, tzid: timezone)
       expect(rrule.from(Time.parse('Sun, 08 Apr 2018 00:00:00 +0000'), limit: 9))
@@ -2489,7 +2489,7 @@ describe RRule::Rule do
     it 'returns the correct result with an rrule of FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU starting beyond the beginning of the result' do
       rrule = 'FREQ=WEEKLY;BYSECOND=59;BYMINUTE=59;BYHOUR=23;WKST=SU'
       dtstart = Time.parse('2018-02-04 04:00:00 +1000')
-      timezone = 'Brisbane'
+      timezone = 'Australia/Brisbane'
 
       rrule = RRule::Rule.new(rrule, dtstart: dtstart, tzid: timezone)
       expect(rrule.from(Time.parse('Sun, 13 May 2018 23:59:59 +1000'), limit: 4))

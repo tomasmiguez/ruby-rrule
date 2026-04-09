@@ -6,22 +6,31 @@ module RRule
 
     def initialize(context, filters, generator, timeset, start_date: nil)
       @context = context
-      @current_date = start_date.presence || context.dtstart
+      @current_date = start_date || context.dtstart
       @filters = filters
       @generator = generator
       @timeset = timeset
     end
 
     def advance
-      @current_date = current_date.advance(advance_by).tap do |new_date|
-        context.rebuild(new_date.year, new_date.month) unless same_month(current_date, new_date)
+      old_date = current_date
+      date = (Date.new(current_date.year, current_date.month, current_date.day) >> ((advance_by[:years] || 0) * 12 + (advance_by[:months] || 0))) + (advance_by[:days] || 0)
+
+      if current_date.is_a?(Date) && !current_date.is_a?(Time)
+        @current_date = date
+      else
+        tz = TZInfo::Timezone.get(context.tz)
+        base_utc = tz.local_time(date.year, date.month, date.day, current_date.hour, current_date.min, current_date.sec).getutc
+        @current_date = tz.to_local(base_utc + (advance_by[:hours] || 0) * 3600 + (advance_by[:minutes] || 0) * 60 + (advance_by[:seconds] || 0))
       end
+
+      context.rebuild(@current_date.year, @current_date.month) unless same_month(old_date, @current_date)
     end
 
     def next_occurrences
       possible_days_of_year = possible_days
 
-      if filters.present?
+      if filters.any?
         possible_days_of_year.each_with_index do |day_index, i|
           possible_days_of_year[i] = nil if filters.any? { |filter| filter.reject?(day_index) }
         end

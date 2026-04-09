@@ -31,7 +31,4 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gems-
       - run: bundle install
-      - name: 'Ensure appraisals are up to date'
-        run: appraisal clean && appraisal generate && git diff --exit-code
-      - run: appraisal install
-      - run: appraisal rake
+      - run: bundle exec rake

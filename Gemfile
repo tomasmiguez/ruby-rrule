@@ -2,7 +2,6 @@
 
 source 'https://rubygems.org'
 
-gem 'appraisal'
 gem 'pry-byebug'
 gem 'rake'
 gem 'rspec'
