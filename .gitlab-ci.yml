@@ -1,0 +1,16 @@
+include:
+  - project: fudo/ci-templates
+    file: generic.yaml
+
+publish:
+  stage: deploy
+  image: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+  script:
+    - test "$CI_COMMIT_REF_SLUG" == "master" ||
+      ( grep -E 's\.version\s*=\s*'\''.*[[:alpha:]].*'\' rrule.gemspec &&
+        sed -i "/s.version/s/'\(.*\)'/'\1.g$CI_COMMIT_SHORT_SHA'/" rrule.gemspec
+      ) || ( echo "gem version should contain a letter for prereleases" ; exit 1 )
+    - gem build rrule.gemspec
+    - GEM_HOST_API_KEY= gem push rrule-*.gem --host $GEM_SERVER
+  when: manual
+
